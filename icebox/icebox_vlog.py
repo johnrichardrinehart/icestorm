@@ -897,6 +897,28 @@ if do_collect:
         new_text_ports.add("%s [%d:%d] %s " % (direct, max_idx, min_idx, port))
     text_ports = list(new_text_ports)
 
+declared_port_names = set()
+updated_text_ports = list()
+for port in text_ports:
+    pm = re_match_cached(r"(input|output|inout)(\s+\[[^\]]+\])?\s+(\S+)\s*$", port)
+    if pm:
+        pdir, prange, pname = pm.group(1), pm.group(2), pm.group(3)
+        if prange is None:
+            declared_port_names.add(pname)
+            if pdir == "output" and pname in wire_to_reg:
+                fmt_p = pname + " " if pname.startswith("\\") else pname
+                updated_text_ports.append("output reg %s" % fmt_p)
+                continue
+    updated_text_ports.append(port)
+text_ports = updated_text_ports
+text_wires = [
+    line for line in text_wires
+    if not (
+        re_match_cached(r"wire ([^ ;]+)(.*)", line)
+        and re_match_cached(r"wire ([^ ;]+)(.*)", line).group(1) in declared_port_names
+    )
+]
+
 print("module %s (%s);\n" % (modname, ", ".join(text_ports)))
 
 new_text_wires = list()
