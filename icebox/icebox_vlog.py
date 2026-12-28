@@ -750,8 +750,10 @@ for tile in ic.ramb_tiles:
                 n = "ram/%s_%d" % (name, i)
             else:
                 n = "ram/" + name
-            b = seg_to_net((tile[0], tile[1], n), default)
-            b = seg_to_net((tile[0], tile[1]+1, n), b)
+            if (tile[0], tile[1], n) in seg2net:
+                b = seg2net[(tile[0], tile[1], n)]
+            else:
+                b = seg_to_net((tile[0], tile[1]+1, n), default)
             wire_bits.append(b)
         if len(wire_bits) > 1:
             return "{%s}" % ", ".join(wire_bits)
