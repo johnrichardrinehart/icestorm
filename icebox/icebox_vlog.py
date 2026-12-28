@@ -916,7 +916,8 @@ for line in text_wires:
             continue
         else:
             if match.group(1) in wire_to_reg:
-                line = "reg " + match.group(1) + " = 0" + match.group(2)
+                rname = match.group(1) + " " if match.group(1).startswith("\\") else match.group(1)
+                line = "reg " + rname + match.group(2)
             else:
                 if match.group(1) in port_wire_names:
                     continue
@@ -927,7 +928,12 @@ for line in text_wires:
 for names in [new_text_wires[x:x+10] for x in range(0, len(new_text_wires), 10)]:
     print("wire %s;" % ", ".join(names))
 for names in [new_text_regs[x:x+10] for x in range(0, len(new_text_regs), 10)]:
-    print("reg %s = 0;" % " = 0, ".join(names))
+    print("reg %s;" % ", ".join(names))
+if wire_to_reg:
+    print("initial begin")
+    for rname in sorted(wire_to_reg):
+        print("  %s = 1'b0;" % (rname + " " if rname.startswith("\\") else rname))
+    print("end")
 if strip_comments:
     for line in new_text_raw:
         print(line)
