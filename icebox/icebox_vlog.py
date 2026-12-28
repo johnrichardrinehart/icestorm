@@ -138,6 +138,7 @@ if not strip_comments:
     print("// Reading file '%s'.." % args[0])
 ic = icebox.iceconfig()
 ic.read_file(args[0])
+print("`timescale 1ps / 1ps")
 print()
 
 text_wires = list()
