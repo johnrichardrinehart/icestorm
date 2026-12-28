@@ -947,6 +947,19 @@ for line in text_func:
     print(line)
 for line in always_stmts:
     print(line)
+_decl_scalar_ports = set()
+for _p in text_ports:
+    _pm = re_match_cached(r"(?:input|output|inout)(?:\s+reg)?\s+([^\[\s]\S*)\s*$", _p)
+    if _pm:
+        _decl_scalar_ports.add(_pm.group(1))
+_internal_nets = []
+for _w in text_wires:
+    _wm = re_match_cached(r"wire ([^ ;]+)", _w)
+    if _wm and _wm.group(1) not in _decl_scalar_ports:
+        _n = _wm.group(1)
+        _internal_nets.append(_n + " " if _n.startswith("\\") else _n)
+if _internal_nets:
+    print("wire _unused_ok = &{1'b0, %s};" % ", ".join(_internal_nets))
 print()
 
 for p in unmatched_ports:
